@@ -90,52 +90,52 @@ router.post(
 
       const { l, m, n, o, p, q, r, s, t, u } = req.body.freeAllowance;
       const freeAllowance = newCollection.freeAllowance;
-      if (l === null) {
+      if (!l) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(l);
       }
-      if (m === null) {
+      if (!m) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(m);
       }
-      if (n === null) {
+      if (!n) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(n);
       }
-      if (o === null) {
+      if (!o) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(o);
       }
-      if (p === null) {
+      if (!p) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(p);
       }
-      if (q === null) {
+      if (!q) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(q);
       }
-      if (r === null) {
+      if (!r) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(r);
       }
-      if (s === null) {
+      if (!s) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(s);
       }
-      if (t === null) {
+      if (!t) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(t);
       }
-      if (u === null) {
+      if (!u) {
         freeAllowance.push(null);
       } else {
         freeAllowance.push(u);
@@ -146,7 +146,7 @@ router.post(
       const freeWeight = 32;
       const allowanceObjet = Object.keys(req.body.freeAllowance);
       for (let k = 0; k < allowanceObjet.length; k++) {
-        if (allowanceObjet[k] !== null) {
+        if (req.body.freeAllowance[allowanceObjet[k]]) {
           jBags++;
           overAllJWeight =
             overAllJWeight + req.body.freeAllowance[allowanceObjet[k]];
