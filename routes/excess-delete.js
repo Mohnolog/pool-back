@@ -11,7 +11,7 @@ router.delete("/excess/delete/:id", async (req, res) => {
     const removedCollection = await Collection.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
-      message: "collection cancelled and owner updated",
+      message: "Collection cancelled and owner updated",
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

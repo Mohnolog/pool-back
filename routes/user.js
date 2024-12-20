@@ -160,7 +160,7 @@ router.delete(
         .destroy(`pool/user/${userId}/avatar`)
         .then((result) => console.log(result));
       res.status(200).json({
-        message: "user and all tickets linked to it have been deleted",
+        message: "User and all tickets linked to it have been deleted",
       });
     } catch (error) {
       res.status(500).json({ message: error.message });
