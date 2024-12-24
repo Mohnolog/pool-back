@@ -152,18 +152,27 @@ router.get("/user/:userId", isAuthentificated, async (req, res) => {
 router.delete("/user/delete/:userId", async (req, res) => {
   try {
     const userId = req.params.userId;
-    const removeUser = await User.findById(req.params.userId);
+    const userToRemove = await User.findById(req.params.userId);
 
-    const removedUser = await User.findByIdAndDelete(userId);
-    const userCollection = await Collection.deleteMany({ owner: userId });
-
-    await cloudinary.uploader
-      .destroy(`pool/user/${userId}/avatar`)
-      .then((result) => console.log(result));
-
-    res.status(200).json({
-      message: "User and all tickets linked to it have been deleted",
-    });
+    if (userToRemove) {
+      if (userToRemove.account.avatar) {
+        await cloudinary.uploader
+          .destroy(`pool/user/${userId}/avatar`)
+          .then((result) => console.log(result));
+        await User.findByIdAndDelete(userId);
+        await Collection.deleteMany({ owner: userId });
+      } else {
+        await User.findByIdAndDelete(userId);
+        await Collection.deleteMany({ owner: userId });
+      }
+      res.status(200).json({
+        message: "User and all tickets linked to it have been deleted",
+      });
+    } else {
+      res.status(200).json({
+        message: "No user found",
+      });
+    }
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
