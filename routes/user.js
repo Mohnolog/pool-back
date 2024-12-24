@@ -153,15 +153,13 @@ router.delete("/user/delete/:userId", async (req, res) => {
   try {
     const userId = req.params.userId;
     const removeUser = await User.findById(req.params.userId);
-    console.log(removeUser);
 
-    if (removeUser.account.avatar) {
-      await cloudinary.uploader
-        .destroy(`pool/user/${userId}/avatar`)
-        .then((result) => console.log(result));
-    }
     const removedUser = await User.findByIdAndDelete(userId);
     const userCollection = await Collection.deleteMany({ owner: userId });
+
+    await cloudinary.uploader
+      .destroy(`pool/user/${userId}/avatar`)
+      .then((result) => console.log(result));
 
     res.status(200).json({
       message: "User and all tickets linked to it have been deleted",
