@@ -7,7 +7,7 @@ const Collection = mongoose.model("Bag", {
   jBags: Array,
   weightExcess: Array,
   price: Array,
-  date: Date,
+  date: String,
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

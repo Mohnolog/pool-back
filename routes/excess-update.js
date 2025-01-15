@@ -175,26 +175,6 @@ router.put(
       const freeAllowanceDB = collectionToUpdate.freeAllowance;
       const { l, m, n, o, p, q, r, s, t, u } = req.body.freeAllowance;
 
-      // const allowanceObjet = Object.keys(req.body.freeAllowance);
-
-      // for (let k = 0; k < freeAllowanceDB.length; k++) {
-      //   for (let v = 0; v < allowanceObjet.length; v++) {
-      //     if (freeAllowanceDB[k]) {
-      //       if (allowanceObjet[v]) {
-      //         freeAllowanceDB[k] = allowanceObjet[v];
-      //       } else {
-      //         freeAllowanceDB[k] = freeAllowanceDB[k];
-      //       }
-      //     } else {
-      //       if (allowanceObjet[v]) {
-      //         freeAllowanceDB[k] = allowanceObjet[v];
-      //       } else {
-      //         freeAllowanceDB[k] = null;
-      //       }
-      //     }
-      //   }
-      // }
-
       if (freeAllowanceDB[0] !== null) {
         if (l) {
           freeAllowanceDB[0] = l;

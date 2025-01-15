@@ -17,7 +17,7 @@ router.post(
       const newCollection = new Collection({
         weight: [],
         freeAllowance: [],
-        date: new Date(),
+        date: new Date().toLocaleString("fr-FR"),
         owner: req.user,
       });
 
