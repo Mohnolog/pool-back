@@ -7,7 +7,8 @@ const Collection = require("../models/Collection");
 router.get("/collection/:id", isAuthentificated, async (req, res) => {
   try {
     const collection = await Collection.findById(req.params.id).populate(
-      "owner"
+      "owner",
+      "account userType"
       //   {
       //   path: "owner",
       //   select: "account userType",

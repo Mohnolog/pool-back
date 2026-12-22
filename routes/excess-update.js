@@ -8,12 +8,24 @@ const Collection = require("../models/Collection");
 
 router.put(
   "/excess/update/:id",
-  tolerance,
   isAuthentificated,
+  tolerance,
   async (req, res) => {
     try {
       const { a, b, c, d, e, f, g, h, i, j } = req.body.weight;
       const collectionToUpdate = await Collection.findById(req.params.id);
+
+      if (!collectionToUpdate) {
+        return res.status(404).json({ message: "Collection not found" });
+      }
+
+      // Seul le propriétaire ou un Admin peut modifier une collection
+      if (
+        req.user.userType !== "Admin" &&
+        collectionToUpdate.owner?.toString() !== req.user._id.toString()
+      ) {
+        return res.status(403).json({ message: "Access denied" });
+      }
 
       const weightDB = collectionToUpdate.weight;
 

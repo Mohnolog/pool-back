@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const validator = require("validator");
 const isAuthentificated = require("../middlewares/isAuthentificated");
-// const authorizeRoles = require("../middlewares/roleBase");
+const authorizeRoles = require("../middlewares/roleBase");
 
 const uid2 = require("uid2");
 const SHA256 = require("crypto-js/sha256");
@@ -18,6 +18,9 @@ const cloudinary = require("cloudinary").v2;
 const User = require("../models/User");
 const Collection = require("../models/Collection");
 
+// Champs publics : ne jamais renvoyer token, hash, salt
+const PUBLIC_USER_FIELDS = "account userType";
+
 router.post("/user/signup", fileUpload(), async (req, res) => {
   try {
     if (validator.isEmail(req.body.email)) {
@@ -27,6 +30,19 @@ router.post("/user/signup", fileUpload(), async (req, res) => {
         req.body.confirm &&
         req.body.userType
       ) {
+        if (!["User", "Admin"].includes(req.body.userType)) {
+          return res.status(400).json({ message: "Invalid user type" });
+        }
+
+        // Sans ADMIN_SECRET_KEY configurée, l'inscription Admin est refusée
+        if (
+          req.body.userType === "Admin" &&
+          (!process.env.ADMIN_SECRET_KEY ||
+            req.body.secretKey !== process.env.ADMIN_SECRET_KEY)
+        ) {
+          return res.status(403).json({ message: "Invalid Admin secret key" });
+        }
+
         if (req.body.password.length >= 8) {
           if (req.body.password === req.body.confirm) {
             const user = await User.findOne({ email: req.body.email });
@@ -127,31 +143,45 @@ router.post("/user/login", async (req, res) => {
   }
 });
 
-router.get("/getAllUsers", isAuthentificated, async (req, res) => {
-  try {
-    const allUsers = await User.find({});
+router.get(
+  "/getAllUsers",
+  isAuthentificated,
+  authorizeRoles("Admin"),
+  async (req, res) => {
+    try {
+      const allUsers = await User.find({}).select(PUBLIC_USER_FIELDS);
 
-    res.send({ status: "ok", data: allUsers });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+      res.send({
+        status: "ok",
+        data: allUsers,
+        currentUserId: req.user._id,
+      });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
   }
-});
+);
 
 router.get("/user/:userId", isAuthentificated, async (req, res) => {
   try {
     const userId = req.params.userId;
-    const user = await User.findById(userId);
-    console.log(user);
+    const user = await User.findById(userId).select(PUBLIC_USER_FIELDS);
 
-    res.send({ status: "ok", data: user });
+    res.send({ status: "ok", data: user, currentUserId: req.user._id });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-router.delete("/user/delete/:userId", async (req, res) => {
+router.delete("/user/delete/:userId", isAuthentificated, async (req, res) => {
   try {
     const userId = req.params.userId;
+
+    // Seul l'utilisateur lui-même ou un Admin peut supprimer un compte
+    if (req.user.userType !== "Admin" && req.user._id.toString() !== userId) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
     const userToRemove = await User.findById(req.params.userId);
 
     if (userToRemove) {

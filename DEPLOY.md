@@ -13,6 +13,7 @@ Variables d'environnement requises
 - CLOUDINARY_NAME
 - CLOUDINARY_API_KEY
 - CLOUDINARY_API_SECRET
+- ADMIN_SECRET_KEY (clé exigée pour s'inscrire comme Admin ; sans elle, l'inscription Admin est refusée)
 
 Option 1 — Déploiement direct via Render (recommandé pour simplicité)
 1. Aller sur Render et créer un nouveau service Web.

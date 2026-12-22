@@ -12,7 +12,8 @@ router.get(
   async (req, res) => {
     try {
       const collection = await Collection.find().populate(
-        "owner"
+        "owner",
+        "account userType"
         // {
         //   path: "owner",
         //   select: "account userType",
@@ -23,6 +24,7 @@ router.get(
       res.json({
         count: count,
         collection: collection,
+        currentUserId: req.user._id,
       });
     } catch (error) {
       console.log(error);
