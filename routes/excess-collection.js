@@ -15,6 +15,18 @@ router.get("/collection/:id", isAuthentificated, async (req, res) => {
       // }
     );
 
+    if (!collection) {
+      return res.status(404).json({ message: "Ticket introuvable" });
+    }
+
+    // Seul le propriétaire ou un Admin peut consulter un ticket
+    if (
+      req.user.userType !== "Admin" &&
+      collection.owner?._id.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({ message: "Accès refusé" });
+    }
+
     res.json({
       collection: collection,
     });

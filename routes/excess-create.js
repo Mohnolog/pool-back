@@ -4,12 +4,14 @@ const isAuthentificated = require("../middlewares/isAuthentificated");
 
 const User = require("../models/User");
 const Collection = require("../models/Collection");
+const validateWeights = require("../middlewares/validateWeights");
 const tolerance = require("../tools/tolerance");
 
 router.post(
   "/excess/create",
-  tolerance,
   isAuthentificated,
+  validateWeights,
+  tolerance,
   async (req, res) => {
     try {
       const { a, b, c, d, e, f, g, h, i, j } = req.body.weight;
@@ -159,6 +161,7 @@ router.post(
       additionalAllowance = jBags * freeWeight - overAllJWeight;
 
       let allowance = [46, 69, 92, 115, 138, 161, 184, 207, 230];
+      // Un seul YBag : gratuit, 32 kg max étant inférieur à 2 franchises de 23 kg
       let weightExcess = 0;
 
       if (yBags === 2) {

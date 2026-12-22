@@ -11,7 +11,10 @@ router.get(
   authorizeRoles("Admin", "User"),
   async (req, res) => {
     try {
-      const collection = await Collection.find().populate(
+      // Un Admin voit tous les tickets, un utilisateur seulement les siens
+      const filter =
+        req.user.userType === "Admin" ? {} : { owner: req.user._id };
+      const collection = await Collection.find(filter).populate(
         "owner",
         "account userType"
         // {
@@ -19,7 +22,7 @@ router.get(
         //   select: "account userType",
         // }
       );
-      const count = await Collection.countDocuments();
+      const count = await Collection.countDocuments(filter);
 
       res.json({
         count: count,

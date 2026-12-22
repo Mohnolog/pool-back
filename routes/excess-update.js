@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const isAuthentificated = require("../middlewares/isAuthentificated");
+const validateWeights = require("../middlewares/validateWeights");
 const tolerance = require("../tools/tolerance");
 
 const User = require("../models/User");
@@ -9,6 +10,7 @@ const Collection = require("../models/Collection");
 router.put(
   "/excess/update/:id",
   isAuthentificated,
+  validateWeights,
   tolerance,
   async (req, res) => {
     try {
@@ -16,7 +18,7 @@ router.put(
       const collectionToUpdate = await Collection.findById(req.params.id);
 
       if (!collectionToUpdate) {
-        return res.status(404).json({ message: "Collection not found" });
+        return res.status(404).json({ message: "Ticket introuvable" });
       }
 
       // Seul le propriétaire ou un Admin peut modifier une collection
@@ -24,7 +26,7 @@ router.put(
         req.user.userType !== "Admin" &&
         collectionToUpdate.owner?.toString() !== req.user._id.toString()
       ) {
-        return res.status(403).json({ message: "Access denied" });
+        return res.status(403).json({ message: "Accès refusé" });
       }
 
       const weightDB = collectionToUpdate.weight;
@@ -392,6 +394,7 @@ router.put(
       // console.log(additionalAllowance);
 
       let allowance = [46, 69, 92, 115, 138, 161, 184, 207, 230];
+      // Un seul YBag : gratuit, 32 kg max étant inférieur à 2 franchises de 23 kg
       let weightExcess = 0;
 
       if (yBags === 2) {

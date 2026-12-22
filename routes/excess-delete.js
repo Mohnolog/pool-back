@@ -9,7 +9,7 @@ router.delete("/excess/delete/:id", isAuthentificated, async (req, res) => {
     const removeCollection = await Collection.findById(req.params.id);
 
     if (!removeCollection) {
-      return res.status(404).json({ message: "Collection not found" });
+      return res.status(404).json({ message: "Ticket introuvable" });
     }
 
     // Seul le propriétaire ou un Admin peut supprimer une collection
@@ -17,13 +17,13 @@ router.delete("/excess/delete/:id", isAuthentificated, async (req, res) => {
       req.user.userType !== "Admin" &&
       removeCollection.owner?.toString() !== req.user._id.toString()
     ) {
-      return res.status(403).json({ message: "Access denied" });
+      return res.status(403).json({ message: "Accès refusé" });
     }
 
     await Collection.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
-      message: "Collection cancelled and owner updated",
+      message: "Le ticket a été supprimé",
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -25,11 +25,12 @@ const userCollectionRoutes = require("./routes/excess-limited");
 const excessToDeleteRoutes = require("./routes/excess-delete");
 
 app.use(excessFiltersRoutes);
+// Avant userRoutes : sinon "/user/:userId" intercepte "/user/collections"
+app.use(userCollectionRoutes);
 app.use(userRoutes);
 app.use(excessToCreateRoutes);
 app.use(excessToUpdateRoutes);
 app.use(excessCollectionRoutes);
-app.use(userCollectionRoutes);
 app.use(excessToDeleteRoutes);
 
 app.get("/", (req, res) => {

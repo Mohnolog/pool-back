@@ -12,6 +12,8 @@ API REST de l'application BagPool, qui calcule l'excédent de poids et le prix �
 4. L'excédent est converti en prix par tranches de poids.
 5. Le résultat est enregistré comme un ticket rattaché à l'utilisateur.
 
+Un bagage de plus de 32 kg est refusé, sans calcul. Un seul bagage YBag est gratuit : la franchise groupée couvre au moins deux bagages (2 × 23 kg), soit plus que les 32 kg maximum.
+
 ## Stack
 
 - Node.js, Express
@@ -27,13 +29,14 @@ API REST de l'application BagPool, qui calcule l'excédent de poids et le prix �
 | --- | --- | --- |
 | POST | `/user/signup` | Créer un compte |
 | POST | `/user/login` | Se connecter |
-| GET | `/getAllUsers` | Lister les utilisateurs |
+| POST | `/user/demo` | Se connecter au compte de démonstration (tickets remis à zéro) |
+| GET | `/getAllUsers` | Lister les utilisateurs (Admin) |
 | GET | `/user/:userId` | Consulter un utilisateur |
 | DELETE | `/user/delete/:userId` | Supprimer un utilisateur et ses tickets |
 | POST | `/excess/create` | Calculer et enregistrer un excédent |
 | PUT | `/excess/update/:id` | Modifier un calcul |
 | GET | `/collection/:id` | Consulter un ticket |
-| GET | `/collections` | Lister tous les tickets |
+| GET | `/collections` | Lister tous les tickets (Admin) ou les siens |
 | GET | `/user/collections` | Lister ses propres tickets |
 | DELETE | `/excess/delete/:id` | Supprimer un ticket |
 

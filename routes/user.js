@@ -12,6 +12,7 @@ const encBase64 = require("crypto-js/enc-base64");
 const fileUpload = require("express-fileupload");
 // Fonction permettant de transformer un Buffer en Base64
 const convertToBase64 = require("../tools/convertedToBase64");
+const demoTickets = require("../tools/demoTickets");
 // Import du package cloudinary
 const cloudinary = require("cloudinary").v2;
 
@@ -31,7 +32,7 @@ router.post("/user/signup", fileUpload(), async (req, res) => {
         req.body.userType
       ) {
         if (!["User", "Admin"].includes(req.body.userType)) {
-          return res.status(400).json({ message: "Invalid user type" });
+          return res.status(400).json({ message: "Type de compte invalide" });
         }
 
         // Sans ADMIN_SECRET_KEY configurée, l'inscription Admin est refusée
@@ -40,7 +41,9 @@ router.post("/user/signup", fileUpload(), async (req, res) => {
           (!process.env.ADMIN_SECRET_KEY ||
             req.body.secretKey !== process.env.ADMIN_SECRET_KEY)
         ) {
-          return res.status(403).json({ message: "Invalid Admin secret key" });
+          return res
+            .status(403)
+            .json({ message: "Clé administrateur invalide" });
         }
 
         if (req.body.password.length >= 8) {
@@ -88,23 +91,27 @@ router.post("/user/signup", fileUpload(), async (req, res) => {
 
               return res.status(201).json(responseObject);
             } else {
-              res.status(400).json({ message: "email adress already exists " });
+              res
+                .status(400)
+                .json({ message: "Un compte existe déjà avec cet email" });
             }
           } else {
             return res
               .status(400)
-              .json({ message: "your passwords must be identical" });
+              .json({ message: "Les mots de passe doivent être identiques" });
           }
         } else {
-          res
-            .status(400)
-            .json({ message: "Your password must be at least 8 characters !" });
+          res.status(400).json({
+            message: "Le mot de passe doit contenir au moins 8 caractères",
+          });
         }
       } else {
-        return res.status(400).json({ message: "missing parameters" });
+        return res
+          .status(400)
+          .json({ message: "Tous les champs sont obligatoires" });
       }
     } else {
-      res.status(400).json({ message: "Please enter a valid email " });
+      res.status(400).json({ message: "Veuillez saisir un email valide" });
     }
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -117,7 +124,7 @@ router.post("/user/login", async (req, res) => {
 
     if (!existingUser) {
       return res.status(401).json({
-        message: "User not found",
+        message: "Utilisateur introuvable",
       });
     } else {
       const newSaltedPassword = req.body.password + existingUser.salt;
@@ -125,7 +132,7 @@ router.post("/user/login", async (req, res) => {
       const newHash = SHA256(newSaltedPassword).toString(encBase64);
       if (existingUser.hash !== newHash) {
         return res.status(401).json({
-          message: "Unauthorized",
+          message: "Mot de passe incorrect",
         });
       } else {
         const responseObject = {
@@ -140,6 +147,38 @@ router.post("/user/login", async (req, res) => {
     }
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// Connexion sans inscription au compte de démonstration
+router.post("/user/demo", async (req, res) => {
+  try {
+    // "demo" n'est pas un email valide : personne ne peut s'inscrire avec
+    const demoUser = await User.findOneAndUpdate(
+      { email: "demo" },
+      {
+        $setOnInsert: {
+          account: { username: "Démo" },
+          userType: "User",
+          isDemo: true,
+          token: uid2(32),
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    // Chaque visiteur repart des mêmes exemples
+    await Collection.deleteMany({ owner: demoUser._id });
+    await Collection.insertMany(demoTickets(demoUser._id));
+
+    return res.status(200).json({
+      _id: demoUser._id,
+      token: demoUser.token,
+      account: demoUser.account,
+      userType: demoUser.userType,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
   }
 });
 
@@ -165,6 +204,12 @@ router.get(
 router.get("/user/:userId", isAuthentificated, async (req, res) => {
   try {
     const userId = req.params.userId;
+
+    // Seul l'utilisateur lui-même ou un Admin peut consulter un compte
+    if (req.user.userType !== "Admin" && req.user._id.toString() !== userId) {
+      return res.status(403).json({ message: "Accès refusé" });
+    }
+
     const user = await User.findById(userId).select(PUBLIC_USER_FIELDS);
 
     res.send({ status: "ok", data: user, currentUserId: req.user._id });
@@ -179,10 +224,16 @@ router.delete("/user/delete/:userId", isAuthentificated, async (req, res) => {
 
     // Seul l'utilisateur lui-même ou un Admin peut supprimer un compte
     if (req.user.userType !== "Admin" && req.user._id.toString() !== userId) {
-      return res.status(403).json({ message: "Access denied" });
+      return res.status(403).json({ message: "Accès refusé" });
     }
 
     const userToRemove = await User.findById(req.params.userId);
+
+    if (userToRemove?.isDemo) {
+      return res.status(403).json({
+        message: "Le compte de démonstration ne peut pas être supprimé",
+      });
+    }
 
     if (userToRemove) {
       if (userToRemove.account.avatar) {
@@ -196,11 +247,11 @@ router.delete("/user/delete/:userId", isAuthentificated, async (req, res) => {
         await Collection.deleteMany({ owner: userId });
       }
       res.status(200).json({
-        message: "User and all tickets linked to it have been deleted",
+        message: "Le compte et ses tickets ont été supprimés",
       });
     } else {
       res.status(200).json({
-        message: "No user found",
+        message: "Utilisateur introuvable",
       });
     }
   } catch (error) {

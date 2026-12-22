@@ -15,6 +15,8 @@ const User = mongoose.model("User", {
     avatar: Object,
   },
   userType: { type: String, enum: ["Admin", "User", ""] },
+  // Compte de démonstration : partagé et non supprimable
+  isDemo: Boolean,
   token: String,
   hash: String,
   salt: String,
